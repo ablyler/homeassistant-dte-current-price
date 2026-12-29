@@ -1,7 +1,9 @@
 {
   "domain": "dte_current_price",
   "name": "DTE Current Price",
-  "codeowners": ["@ablyler"],
+  "codeowners": [
+    "@ablyler"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/ablyler/homeassistant-dte-current-price",
   "integration_type": "service",
