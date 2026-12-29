@@ -1,11 +1,13 @@
 {
   "domain": "dte_current_price",
   "name": "DTE Current Price",
-  "codeowners": ["@ablyler"],
+  "codeowners": [
+    "@ablyler"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/ablyler/homeassistant-dte-current-price",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/ablyler/homeassistant-dte-current-price/issues",
-  "version": "1.1.0"
+  "version": "1.1.2"
 }
