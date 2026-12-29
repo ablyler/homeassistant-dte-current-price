@@ -1,14 +1,14 @@
 # DTE Current Price for Home Assistant
 
-[![HACS custom repository][hacs-badge]][hacs-repository]
+[![Home Assistant Marketplace][marketplace-badge]][marketplace-repository]
 [![License MIT][license-badge]](LICENSE)
 
 Get the current DTE residential electricity price in USD/kWh. **Inflow** is
 what you pay for electricity from the grid. **Outflow** is the Rider 18 credit
-for electricity you export. Both methods work offline without a DTE account.
+for electricity you export. Prices are calculated offline without a DTE account.
 
-- [Install with HACS](#install-with-hacs) for setup in Home Assistant and updates through HACS.
-- [Install manually](#install-manually) for the same integration without HACS.
+- [Install with Marketplace](#install-with-marketplace) for updates in Home Assistant.
+- [Install manually](#install-manually) to manage updates yourself.
 - [Copy and paste YAML](#copy-and-paste-yaml) for standalone sensors without a custom integration.
 
 **Already using the YAML templates?** You can keep using them or
@@ -34,23 +34,30 @@ All remaining hours are off-peak.
 The custom integration requires Home Assistant Core 2026.12 or later.
 The [standalone YAML templates](#copy-and-paste-yaml) work independently.
 
-### Install with HACS
+### Install with Marketplace
 
-[Install HACS][hacs-download] if you haven't already. Open the repository
-in HACS, select **Download**, then [finish setup in Home Assistant](#finish-setup-in-home-assistant).
+Home Assistant 2026.11 introduced [Marketplace][marketplace] as the built-in
+replacement for HACS. DTE Current Price requires Home Assistant 2026.12 or
+later. Sign in as an administrator and connect GitHub if prompted.
 
-[![Open DTE Current Price in HACS][hacs-repository-badge]][hacs-repository]
+[![Open DTE Current Price in Marketplace][marketplace-repository-badge]][marketplace-repository]
 
-If the button doesn't open the repository, add it manually.
+If the button doesn't open the repository, add it from Home Assistant.
 
-1. In [HACS](https://www.hacs.xyz/docs/faq/custom_repositories/), open
-   **⋮ → Custom repositories**.
-2. Paste `https://github.com/ablyler/homeassistant-dte-current-price`,
-   select **Integration** and click **Add**.
-3. Find **DTE Current Price** in HACS and select **Download**.
-4. [Finish setup in Home Assistant](#finish-setup-in-home-assistant).
+1. Open **Settings → Marketplace → Add from link**.
+2. Paste `https://github.com/ablyler/homeassistant-dte-current-price` into
+   **GitHub link** and select **Add**. If asked for a type, choose **Integration**.
+3. Open **DTE Current Price** in the repository list.
 
-For future updates, install the update offered by HACS and restart Home Assistant.
+Select **Install**, review the version and community warning, then confirm
+**Install**. [Finish setup in Home Assistant](#finish-setup-in-home-assistant).
+
+**Already installed from a ZIP?** Back up your configuration, install the same
+repository through Marketplace and restart Home Assistant. Keep your existing
+plan entries. You can verify the installed version under **Settings → Marketplace
+→ DTE Current Price**.
+
+Future releases appear under **Settings → Updates**. Restart when prompted.
 
 ### Install manually
 
@@ -83,7 +90,7 @@ Continue to the [Energy dashboard](#connect-the-energy-dashboard) or
 
 ### Copy and paste YAML
 
-This method works independently of HACS and the integration. Set Home
+Standalone templates work without Marketplace or the integration. Set Home
 Assistant's time zone to `America/Detroit` so the templates follow DTE hours.
 
 1. Open your [plan file](#choose-your-rate-plan) and select **Raw**.
@@ -107,7 +114,7 @@ template: !include templates.yaml
 ```
 
 To update, replace the old blocks with the latest ones from your plan file
-and reload. Keep any custom names or schedules you still need. HACS updates
+and reload. Keep any custom names or schedules you still need. Integration updates
 do not change copied YAML.
 
 ## Connect the Energy dashboard
@@ -235,7 +242,7 @@ After checks pass, the latest push to `main` publishes a GitHub release with
 generated notes and a manual installation ZIP. The first release uses the
 manifest version. Later releases increment the patch number unless the
 manifest specifies a higher version. The workflow tags a release commit
-with the versioned manifest so HACS and the ZIP agree without a second
+with the versioned manifest so Marketplace and the ZIP agree without a second
 push to `main`.
 
 To retry, run **Actions → CI and release → Run workflow** on `main`.
@@ -254,10 +261,10 @@ unloading in a temporary Home Assistant instance, run
 uv run --no-project --python 3.14 --with homeassistant==2026.12.4 python scripts/check_home_assistant.py
 ```
 
-[hacs-badge]: https://img.shields.io/badge/HACS-Custom-blue.svg?style=flat
+[marketplace-badge]: https://img.shields.io/badge/Home_Assistant-Marketplace-blue.svg?style=flat
 [license-badge]: https://img.shields.io/badge/License-MIT-blue.svg?style=flat
-[hacs-download]: https://www.hacs.xyz/docs/use/download/download/
-[hacs-repository]: https://my.home-assistant.io/redirect/hacs_repository/?owner=ablyler&repository=homeassistant-dte-current-price&category=integration
-[hacs-repository-badge]: https://my.home-assistant.io/badges/hacs_repository.svg
+[marketplace]: https://www.home-assistant.io/integrations/marketplace/
+[marketplace-repository]: https://my.home-assistant.io/redirect/marketplace_repository/?owner=ablyler&repository=homeassistant-dte-current-price&category=integration
+[marketplace-repository-badge]: https://my.home-assistant.io/badges/marketplace_repository.svg
 [add-integration]: https://my.home-assistant.io/redirect/config_flow_start/?domain=dte_current_price
 [add-integration-badge]: https://my.home-assistant.io/badges/config_flow_start.svg
