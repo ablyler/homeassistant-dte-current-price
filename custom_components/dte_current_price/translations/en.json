@@ -1,0 +1,11 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Choose the rate plan shown on your DTE bill.",
+        "data": {"plan": "DTE rate plan"}
+      }
+    },
+    "abort": {"already_configured": "This plan is already configured."}
+  }
+}

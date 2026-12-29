@@ -1,0 +1,97 @@
+template:
+  - sensor:
+      - name: D1.13 Inflow
+        unit_of_measurement: USD/kWh
+        icon: mdi:cash
+        state: >
+          {# Variable charges including PSCR and delivery surcharges.
+             Future rows change only IRM (C9.7.11). Verify PSCR for 2027.
+             Dates are inclusive. Use none for an open boundary. #}
+          {% set rates = [
+            {
+              'start': '2026-04-01',
+              'end': '2026-12-31',
+              'winter_peak': 0.221620,
+              'winter_off_peak': 0.186560,
+              'summer_peak': 0.386630,
+              'summer_off_peak': 0.285640,
+              'super_off_peak': 0.148480
+            },
+            {
+              'start': '2027-01-01',
+              'end': '2027-12-31',
+              'winter_peak': 0.222601,
+              'winter_off_peak': 0.187541,
+              'summer_peak': 0.387611,
+              'summer_off_peak': 0.286621,
+              'super_off_peak': 0.149461
+            },
+            {
+              'start': '2028-01-01',
+              'end': '2028-12-31',
+              'winter_peak': 0.223668,
+              'winter_off_peak': 0.188608,
+              'summer_peak': 0.388678,
+              'summer_off_peak': 0.287688,
+              'super_off_peak': 0.150528
+            },
+            {
+              'start': '2029-01-01',
+              'end': none,
+              'winter_peak': 0.223740,
+              'winter_off_peak': 0.188680,
+              'summer_peak': 0.388750,
+              'summer_off_peak': 0.287760,
+              'super_off_peak': 0.150600
+            }
+          ] %}
+          {% set t = now() %}
+          {% set today = t.strftime('%Y-%m-%d') %}
+          {% set season = 'summer' if 6 <= t.month <= 9 else 'winter' %}
+          {% set peak = t.isoweekday() <= 5 and 15 <= t.hour < 19 %}
+          {% set period = season ~ ('_peak' if peak else '_off_peak') %}
+          {% if 1 <= t.hour < 7 %}
+            {% set period = 'super_off_peak' %}
+          {% endif %}
+          {% for rate in rates if (rate.start is none or rate.start <= today)
+                              and (rate.end is none or today <= rate.end) %}
+            {% if loop.first %}
+              {{ rate[period] if loop.length == 1 else none }}
+            {% endif %}
+          {% else %}
+            {{ none }}
+          {% endfor %}
+  - sensor:
+      - name: D1.13 Outflow
+        unit_of_measurement: USD/kWh
+        icon: mdi:cash
+        state: >
+          {# Rider 18 power supply credit plus PSCR.
+             Dates are inclusive. Use none for an open boundary. #}
+          {% set rates = [
+            {
+              'start': '2026-03-05',
+              'end': none,
+              'winter_peak': 0.11151,
+              'winter_off_peak': 0.10091,
+              'summer_peak': 0.17868,
+              'summer_off_peak': 0.12661,
+              'super_off_peak': 0.08729
+            }
+          ] %}
+          {% set t = now() %}
+          {% set today = t.strftime('%Y-%m-%d') %}
+          {% set season = 'summer' if 6 <= t.month <= 9 else 'winter' %}
+          {% set peak = t.isoweekday() <= 5 and 15 <= t.hour < 19 %}
+          {% set period = season ~ ('_peak' if peak else '_off_peak') %}
+          {% if 1 <= t.hour < 7 %}
+            {% set period = 'super_off_peak' %}
+          {% endif %}
+          {% for rate in rates if (rate.start is none or rate.start <= today)
+                              and (rate.end is none or today <= rate.end) %}
+            {% if loop.first %}
+              {{ rate[period] if loop.length == 1 else none }}
+            {% endif %}
+          {% else %}
+            {{ none }}
+          {% endfor %}

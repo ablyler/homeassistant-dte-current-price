@@ -1,60 +1,86 @@
 template:
   - sensor:
-      - name: "D1.2 Inflow"
-        unit_of_measurement: "USD/kWh"
-        device_class: monetary
+      - name: D1.2 Inflow
+        unit_of_measurement: USD/kWh
+        icon: mdi:cash
         state: >
-          {# Current rates found in the DTE Electric rate book on the Michigan Public
-             Service Commission's website, https://www.michigan.gov/mpsc . These
-             rates include variable per-kWh charges only:
-             * capacity charge
-             * non-capacity charge
-             * distribution charge
-             * power supply surcharges, including Power Supply Cost Recovery (PSCR)
-             * delivery surcharges
-             These rates do not include fixed monthly charges, credits, or taxes.
-          #}
-          {% set month = now().month %}
-          {% set day_of_week = now().isoweekday() %}
-          {% set hour = now().hour %}
-          {% if month in [11, 12, 1, 2, 3, 4, 5] %}
-          {% if hour >= 11 and hour < 19 and day_of_week in [1, 2, 3, 4, 5] %}
-           0.26427
+          {# Variable charges including PSCR and delivery surcharges.
+             Future rows change only IRM (C9.7.11). Verify PSCR for 2027.
+             Dates are inclusive. Use none for an open boundary. #}
+          {% set rates = [
+            {
+              'start': '2026-04-01',
+              'end': '2026-12-31',
+              'winter_peak': 0.264274,
+              'winter_off_peak': 0.179814,
+              'summer_peak': 0.289434,
+              'summer_off_peak': 0.181964
+            },
+            {
+              'start': '2027-01-01',
+              'end': '2027-12-31',
+              'winter_peak': 0.265255,
+              'winter_off_peak': 0.180795,
+              'summer_peak': 0.290415,
+              'summer_off_peak': 0.182945
+            },
+            {
+              'start': '2028-01-01',
+              'end': '2028-12-31',
+              'winter_peak': 0.266322,
+              'winter_off_peak': 0.181862,
+              'summer_peak': 0.291482,
+              'summer_off_peak': 0.184012
+            },
+            {
+              'start': '2029-01-01',
+              'end': none,
+              'winter_peak': 0.266394,
+              'winter_off_peak': 0.181934,
+              'summer_peak': 0.291554,
+              'summer_off_peak': 0.184084
+            }
+          ] %}
+          {% set t = now() %}
+          {% set today = t.strftime('%Y-%m-%d') %}
+          {% set season = 'summer' if 6 <= t.month <= 10 else 'winter' %}
+          {% set peak = t.isoweekday() <= 5 and 11 <= t.hour < 19 %}
+          {% set period = season ~ ('_peak' if peak else '_off_peak') %}
+          {% for rate in rates if (rate.start is none or rate.start <= today)
+                              and (rate.end is none or today <= rate.end) %}
+            {% if loop.first %}
+              {{ rate[period] if loop.length == 1 else none }}
+            {% endif %}
           {% else %}
-           0.17981
-          {% endif %}
-          {% elif month in [6, 7, 8, 9, 10] %}
-          {% if hour >= 11 and hour < 19 and day_of_week in [1, 2, 3, 4, 5] %}
-           0.28943
-          {% else %}
-           0.18196
-          {% endif %}
-          {% endif %}
+            {{ none }}
+          {% endfor %}
   - sensor:
-      - name: "D1.2 Outflow"
-        unit_of_measurement: "USD/kWh"
-        device_class: monetary
+      - name: D1.2 Outflow
+        unit_of_measurement: USD/kWh
+        icon: mdi:cash
         state: >
-          {# Current outflow credits found in the DTE Electric rate book on the
-             Michigan Public Service Commission's website, https://www.michigan.gov/mpsc .
-             Rider 18 outflow credits are based on the power supply component of the
-             customer's retail rate plus Power Supply Cost Recovery (PSCR). These rates
-             do not include fixed monthly charges, credits, taxes, delivery charges, or
-             delivery surcharges.
-          #}
-          {% set month = now().month %}
-          {% set day_of_week = now().isoweekday() %}
-          {% set hour = now().hour %}
-          {% if month in [11, 12, 1, 2, 3, 4, 5] %}
-          {% if hour >= 11 and hour < 19 and day_of_week in [1, 2, 3, 4, 5] %}
-           0.15564
+          {# Rider 18 power supply credit plus PSCR.
+             Dates are inclusive. Use none for an open boundary. #}
+          {% set rates = [
+            {
+              'start': '2026-03-05',
+              'end': none,
+              'winter_peak': 0.15564,
+              'winter_off_peak': 0.07118,
+              'summer_peak': 0.18080,
+              'summer_off_peak': 0.07333
+            }
+          ] %}
+          {% set t = now() %}
+          {% set today = t.strftime('%Y-%m-%d') %}
+          {% set season = 'summer' if 6 <= t.month <= 10 else 'winter' %}
+          {% set peak = t.isoweekday() <= 5 and 11 <= t.hour < 19 %}
+          {% set period = season ~ ('_peak' if peak else '_off_peak') %}
+          {% for rate in rates if (rate.start is none or rate.start <= today)
+                              and (rate.end is none or today <= rate.end) %}
+            {% if loop.first %}
+              {{ rate[period] if loop.length == 1 else none }}
+            {% endif %}
           {% else %}
-           0.07118
-          {% endif %}
-          {% elif month in [6, 7, 8, 9, 10] %}
-          {% if hour >= 11 and hour < 19 and day_of_week in [1, 2, 3, 4, 5] %}
-           0.18080
-          {% else %}
-           0.07333
-          {% endif %}
-          {% endif %}
+            {{ none }}
+          {% endfor %}

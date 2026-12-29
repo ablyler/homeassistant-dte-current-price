@@ -1,32 +1,86 @@
 template:
   - sensor:
-      - name: "D1.7 Inflow"
-        unit_of_measurement: "USD/kWh"
-        device_class: monetary
+      - name: D1.7 Inflow
+        unit_of_measurement: USD/kWh
+        icon: mdi:cash
         state: >
-          {# Current rates found in the DTE Electric rate book on the Michigan Public
-             Service Commission's website, https://www.michigan.gov/mpsc . These
-             rates include variable per-kWh charges only:
-             * capacity charge
-             * non-capacity charge
-             * distribution charge
-             * power supply surcharges, including Power Supply Cost Recovery (PSCR)
-             * delivery surcharges
-             These rates do not include fixed monthly charges, credits, or taxes.
-          #}
-          {% set month = now().month %}
-          {% set day_of_week = now().isoweekday() %}
-          {% set hour = now().hour %}
-          {% if month in [10, 11, 12, 1, 2, 3, 4, 5] %}
-          {% if hour >= 11 and hour < 19 and day_of_week in [1, 2, 3, 4, 5] %}
-            0.18677
+          {# Variable charges including PSCR and delivery surcharges.
+             Future rows change only IRM (C9.7.11). Verify PSCR for 2027.
+             Dates are inclusive. Use none for an open boundary. #}
+          {% set rates = [
+            {
+              'start': '2026-04-01',
+              'end': '2026-12-31',
+              'winter_peak': 0.186770,
+              'winter_off_peak': 0.173980,
+              'summer_peak': 0.265240,
+              'summer_off_peak': 0.172840
+            },
+            {
+              'start': '2027-01-01',
+              'end': '2027-12-31',
+              'winter_peak': 0.187751,
+              'winter_off_peak': 0.174961,
+              'summer_peak': 0.266221,
+              'summer_off_peak': 0.173821
+            },
+            {
+              'start': '2028-01-01',
+              'end': '2028-12-31',
+              'winter_peak': 0.188818,
+              'winter_off_peak': 0.176028,
+              'summer_peak': 0.267288,
+              'summer_off_peak': 0.174888
+            },
+            {
+              'start': '2029-01-01',
+              'end': none,
+              'winter_peak': 0.188890,
+              'winter_off_peak': 0.176100,
+              'summer_peak': 0.267360,
+              'summer_off_peak': 0.174960
+            }
+          ] %}
+          {% set t = now() %}
+          {% set today = t.strftime('%Y-%m-%d') %}
+          {% set season = 'summer' if 6 <= t.month <= 9 else 'winter' %}
+          {% set peak = t.isoweekday() <= 5 and 11 <= t.hour < 19 %}
+          {% set period = season ~ ('_peak' if peak else '_off_peak') %}
+          {% for rate in rates if (rate.start is none or rate.start <= today)
+                              and (rate.end is none or today <= rate.end) %}
+            {% if loop.first %}
+              {{ rate[period] if loop.length == 1 else none }}
+            {% endif %}
           {% else %}
-            0.17398
-          {% endif %}
-          {% elif month in [6, 7, 8, 9] %}
-          {% if hour >= 11 and hour < 19 and day_of_week in [1, 2, 3, 4, 5] %}
-            0.26524
+            {{ none }}
+          {% endfor %}
+  - sensor:
+      - name: D1.7 Outflow
+        unit_of_measurement: USD/kWh
+        icon: mdi:cash
+        state: >
+          {# Rider 18 power supply credit plus PSCR.
+             Dates are inclusive. Use none for an open boundary. #}
+          {% set rates = [
+            {
+              'start': '2026-03-05',
+              'end': none,
+              'winter_peak': 0.07847,
+              'winter_off_peak': 0.06568,
+              'summer_peak': 0.15694,
+              'summer_off_peak': 0.06454
+            }
+          ] %}
+          {% set t = now() %}
+          {% set today = t.strftime('%Y-%m-%d') %}
+          {% set season = 'summer' if 6 <= t.month <= 9 else 'winter' %}
+          {% set peak = t.isoweekday() <= 5 and 11 <= t.hour < 19 %}
+          {% set period = season ~ ('_peak' if peak else '_off_peak') %}
+          {% for rate in rates if (rate.start is none or rate.start <= today)
+                              and (rate.end is none or today <= rate.end) %}
+            {% if loop.first %}
+              {{ rate[period] if loop.length == 1 else none }}
+            {% endif %}
           {% else %}
-            0.17284
-          {% endif %}
-          {% endif %}
+            {{ none }}
+          {% endfor %}
